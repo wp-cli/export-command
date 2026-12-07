@@ -979,7 +979,7 @@ Feature: Export content.
       """
     And the {EXPORT_FILE} file should contain:
       """
-      <wp:meta_key>_wp_attachment_metadata</wp:meta_key>
+      <wp:meta_key><![CDATA[_wp_attachment_metadata]]></wp:meta_key>
       """
     And the {EXPORT_FILE} file should contain:
       """
@@ -987,7 +987,7 @@ Feature: Export content.
       """
     And the {EXPORT_FILE} file should contain:
       """
-      <wp:meta_key>_wp_attached_file</wp:meta_key>
+      <wp:meta_key><![CDATA[_wp_attached_file]]></wp:meta_key>
       """
     And the {EXPORT_FILE} file should contain:
       """
@@ -995,7 +995,7 @@ Feature: Export content.
       """
     And the {EXPORT_FILE} file should not contain:
       """
-      <wp:meta_key>_edit_lock</wp:meta_key>
+      <wp:meta_key><![CDATA[_edit_lock]]></wp:meta_key>
       """
     And the {EXPORT_FILE} file should not contain:
       """
@@ -1396,7 +1396,7 @@ Feature: Export content.
       """
     And the {EXPORT_FILE} file should contain:
       """
-      <wp:meta_key>term_metakey</wp:meta_key>
+      <wp:meta_key><![CDATA[term_metakey]]></wp:meta_key>
       """
     And the {EXPORT_FILE} file should contain:
       """
@@ -1580,4 +1580,32 @@ Feature: Export content.
     And STDOUT should contain:
       """
       <category domain="plain" nicename="delta"><![CDATA[Delta]]></category>
+      """
+
+  Scenario: Export wraps post passwords and meta keys in CDATA
+    Given a WP install
+    And I run `wp post create --post_title='Protected post' --post_status=publish --post_password='pass<word>&' --porcelain`
+    And save STDOUT as {POST_ID}
+    And I run `wp post meta add {POST_ID} 'post<meta>&key' post_meta_value`
+    And I run `wp comment create --comment_post_ID={POST_ID} --comment_content='A comment' --porcelain`
+    And save STDOUT as {COMMENT_ID}
+    And I run `wp comment meta add {COMMENT_ID} 'comment<meta>&key' comment_meta_value`
+    And I run `wp term meta add 1 'term<meta>&key' term_meta_value`
+
+    When I run `wp export --stdout`
+    Then STDOUT should contain:
+      """
+      <wp:post_password><![CDATA[pass<word>&]]></wp:post_password>
+      """
+    And STDOUT should contain:
+      """
+      <wp:meta_key><![CDATA[post<meta>&key]]></wp:meta_key>
+      """
+    And STDOUT should contain:
+      """
+      <wp:meta_key><![CDATA[comment<meta>&key]]></wp:meta_key>
+      """
+    And STDOUT should contain:
+      """
+      <wp:meta_key><![CDATA[term<meta>&key]]></wp:meta_key>
       """
