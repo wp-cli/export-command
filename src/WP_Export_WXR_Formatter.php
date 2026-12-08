@@ -215,7 +215,7 @@ COMMENT;
 			->tag( 'wp:post_parent', $post->post_parent )
 			->tag( 'wp:menu_order', $post->menu_order )
 			->tag( 'wp:post_type', $post->post_type )
-			->tag( 'wp:post_password', $post->post_password )
+			->tag( 'wp:post_password' )->contains->cdata( $post->post_password )->end
 			->tag( 'wp:is_sticky', $post->is_sticky )
 			->optional( 'wp:attachment_url', wp_get_attachment_url( $post->ID ) );
 		foreach ( $post->terms as $term ) {
@@ -231,7 +231,7 @@ COMMENT;
 		foreach ( $post->meta as $meta ) {
 			$oxymel
 			->tag( 'wp:postmeta' )->contains
-				->tag( 'wp:meta_key', $meta->meta_key )
+				->tag( 'wp:meta_key' )->contains->cdata( $meta->meta_key )->end
 				->tag( 'wp:meta_value' )->contains->cdata( $meta->meta_value )->end
 				->end;
 		}
@@ -298,7 +298,7 @@ COMMENT;
 		$oxymel = new WP_Export_Oxymel();
 		foreach ( $metas as $meta ) {
 			$oxymel->tag( 'wp:commentmeta' )->contains
-				->tag( 'wp:meta_key', $meta->meta_key )
+				->tag( 'wp:meta_key' )->contains->cdata( $meta->meta_key )->end
 				->tag( 'wp:meta_value' )->contains->cdata( $meta->meta_value )->end
 			->end;
 		}
@@ -314,7 +314,7 @@ COMMENT;
 		$oxymel = new WP_Export_Oxymel();
 		foreach ( $metas as $meta ) {
 			$oxymel->tag( 'wp:termmeta' )->contains
-				->tag( 'wp:meta_key', $meta->meta_key )
+				->tag( 'wp:meta_key' )->contains->cdata( $meta->meta_key )->end
 				->tag( 'wp:meta_value' )->contains->cdata( $meta->meta_value )->end
 			->end;
 		}
