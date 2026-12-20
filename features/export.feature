@@ -654,14 +654,14 @@ Feature: Export content.
   Scenario: Export a site with a custom filename format
     Given a WP install
 
-    When I run `wp export --filename_format='foo-bar.{date}.{n}-copy-{n}.xml'`
+    When I run `wp export --filename_format='foo-bar.{date}.%{n}-copy-{n}.xml'`
     Then STDOUT should contain:
       """
       foo-bar.
       """
     And STDOUT should contain:
       """
-      000-copy-000.xml
+      %000-copy-000.xml
       """
 
   Scenario: Export a site with a very long site name produces a filename within a reasonable length
