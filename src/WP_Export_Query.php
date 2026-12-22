@@ -514,12 +514,12 @@ class WP_Export_Query {
 
 		// The terms are ordered by name in the database's collation. Order terms with the same name,
 		// e.g. a category and a tag, by their term_taxonomy_id like the query for a single post returns them.
-		foreach ( $terms_by_post as $id => &$terms ) {
+		foreach ( $terms_by_post as $id => &$grouped_terms ) {
 			if ( ! isset( $queried_per_post[ $id ] ) ) {
-				$terms = self::order_terms_with_same_name( $terms );
+				$grouped_terms = self::order_terms_with_same_name( $grouped_terms );
 			}
 		}
-		unset( $terms );
+		unset( $grouped_terms );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only
 		$meta_from_db = $wpdb->get_results( "SELECT * FROM $wpdb->postmeta WHERE post_id IN ($in_ids) ORDER BY post_id, meta_id" );
