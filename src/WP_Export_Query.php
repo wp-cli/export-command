@@ -612,8 +612,7 @@ class WP_Export_Query {
 
 	private static function get_meta_for_post( $post ) {
 		global $wpdb;
-		$meta_for_export = [];
-		$meta_from_db    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE post_id = %d", $post->ID ) );
+		$meta_from_db = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE post_id = %d", $post->ID ) );
 		return self::filter_meta_for_export( $meta_from_db );
 	}
 

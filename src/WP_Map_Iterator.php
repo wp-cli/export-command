@@ -10,8 +10,8 @@ class WP_Map_Iterator extends IteratorIterator {
 	private $callback;
 
 	/**
-	 * @param \Iterator $iterator
-	 * @param callable $callback
+	 * @param \Iterator<mixed, mixed> $iterator
+	 * @param callable                $callback
 	 */
 	public function __construct( $iterator, $callback ) {
 		$this->callback = $callback;
