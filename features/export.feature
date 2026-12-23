@@ -1530,12 +1530,27 @@ Feature: Export content.
 
   Scenario: Export term meta
     Given a WP install
-
-    When I run `wp term meta add 1 term_metakey term_metavalue`
-    Then STDOUT should contain:
+    And a wp-content/mu-plugins/skip-term-meta.php file:
       """
-      Success:
+      <?php
+      add_filter(
+          'wxr_export_skip_termmeta',
+          function ( $skip, $meta_key, $meta ) {
+              return $skip || ( 'skipped_metakey' === $meta_key && 'skip_me' === $meta->meta_value );
+          },
+          10,
+          3
+      );
       """
+    And I run `wp term meta add 1 term_metakey term_metavalue`
+    And I run `wp term meta add 1 skipped_metakey skip_me`
+    And I run `wp term create post_tag News --porcelain`
+    And save STDOUT as {TAG_ID}
+    And I run `wp term meta add {TAG_ID} tag_metakey tag_metavalue`
+    And I run `wp term meta add {TAG_ID} skipped_metakey skip_me`
+    And I run `wp term create post_tag Plain --porcelain`
+    And save STDOUT as {PLAIN_TAG_ID}
+    And I run `wp term meta add {PLAIN_TAG_ID} skipped_metakey skip_me`
 
     When I run `wp export`
     And save STDOUT 'Writing to file %s' as {EXPORT_FILE}
@@ -1550,6 +1565,30 @@ Feature: Export content.
     And the {EXPORT_FILE} file should contain:
       """
       <wp:meta_value><![CDATA[term_metavalue]]></wp:meta_value>
+      """
+    And the {EXPORT_FILE} file should contain:
+      """
+      <wp:tag>
+        <wp:term_id>{TAG_ID}</wp:term_id>
+        <wp:tag_slug>news</wp:tag_slug>
+        <wp:tag_name><![CDATA[News]]></wp:tag_name>
+        <wp:termmeta>
+          <wp:meta_key><![CDATA[tag_metakey]]></wp:meta_key>
+          <wp:meta_value><![CDATA[tag_metavalue]]></wp:meta_value>
+        </wp:termmeta>
+      </wp:tag>
+      """
+    And the {EXPORT_FILE} file should contain:
+      """
+      <wp:tag>
+        <wp:term_id>{PLAIN_TAG_ID}</wp:term_id>
+        <wp:tag_slug>plain</wp:tag_slug>
+        <wp:tag_name><![CDATA[Plain]]></wp:tag_name>
+      </wp:tag>
+      """
+    And the {EXPORT_FILE} file should not contain:
+      """
+      skipped_metakey
       """
 
   Scenario: Export attaches terms, meta and comments to the right posts across batches
