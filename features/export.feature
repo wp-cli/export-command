@@ -858,6 +858,83 @@ Feature: Export content.
       <wp:tag>
       """
 
+  Scenario: Export splitting the dump with mixed separators in --include_once
+    Given a WP install
+    And a wp-content/mu-plugins/register-region-taxonomy.php file:
+      """
+      <?php
+      add_action(
+          'init',
+          function () {
+              register_taxonomy( 'region', 'post' );
+          }
+      );
+      """
+    And I run `wp term generate post_tag --count=1`
+    And I run `wp term create region Europe`
+
+    When I run `wp export --max_file_size=0.0001 --include_once="categories, tags" --filename_format='spaced-{n}.xml'`
+    Then STDOUT should contain:
+      """
+      spaced-001.xml
+      """
+    And STDERR should be empty
+    And the spaced-000.xml file should contain:
+      """
+      <wp:category>
+      """
+    And the spaced-000.xml file should contain:
+      """
+      <wp:tag>
+      """
+    And the spaced-000.xml file should contain:
+      """
+      <wp:term_taxonomy>region</wp:term_taxonomy>
+      """
+    And the spaced-001.xml file should not contain:
+      """
+      <wp:category>
+      """
+    And the spaced-001.xml file should not contain:
+      """
+      <wp:tag>
+      """
+    And the spaced-001.xml file should contain:
+      """
+      <wp:term_taxonomy>region</wp:term_taxonomy>
+      """
+
+    When I run `wp export --max_file_size=0.0001 --include_once="categories,tags, custom_taxonomies_terms" --filename_format='mixed-{n}.xml'`
+    Then STDOUT should contain:
+      """
+      mixed-001.xml
+      """
+    And STDERR should be empty
+    And the mixed-000.xml file should contain:
+      """
+      <wp:category>
+      """
+    And the mixed-000.xml file should contain:
+      """
+      <wp:tag>
+      """
+    And the mixed-000.xml file should contain:
+      """
+      <wp:term_taxonomy>region</wp:term_taxonomy>
+      """
+    And the mixed-001.xml file should not contain:
+      """
+      <wp:category>
+      """
+    And the mixed-001.xml file should not contain:
+      """
+      <wp:tag>
+      """
+    And the mixed-001.xml file should not contain:
+      """
+      <wp:term_taxonomy>region</wp:term_taxonomy>
+      """
+
   @require-mysql
   Scenario: Export without splitting the dump
     Given a WP install
