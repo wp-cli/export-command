@@ -162,6 +162,7 @@ COMMENT;
 				->tag( 'wp:tag_slug', $tag->slug )
 				->optional_cdata( 'wp:tag_name', $tag->name )
 				->optional_cdata( 'wp:tag_description', $tag->description )
+				->oxymel( $this->term_meta( $tag ) )
 				->end;
 		}
 		return $oxymel->to_string();
@@ -313,6 +314,10 @@ COMMENT;
 		}
 		$oxymel = new WP_Export_Oxymel();
 		foreach ( $metas as $meta ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Calling native WordPress hook.
+			if ( apply_filters( 'wxr_export_skip_termmeta', false, $meta->meta_key, $meta ) ) {
+				continue;
+			}
 			$oxymel->tag( 'wp:termmeta' )->contains
 				->tag( 'wp:meta_key' )->contains->cdata( $meta->meta_key )->end
 				->tag( 'wp:meta_value' )->contains->cdata( $meta->meta_value )->end
