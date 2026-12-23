@@ -135,14 +135,17 @@ class WP_Export_Query {
 			return [];
 		}
 		$custom_taxonomies = get_taxonomies( [ '_builtin' => false ] );
-		$custom_terms      = (array) get_terms(
+		if ( empty( $custom_taxonomies ) ) {
+			return [];
+		}
+		$custom_terms = (array) get_terms(
 			[
 				'taxonomy' => $custom_taxonomies,
 				'get'      => 'all',
 			]
 		);
-		$custom_terms      = $this->process_orphaned_terms( $custom_terms );
-		$custom_terms      = self::topologically_sort_terms( $custom_terms );
+		$custom_terms = $this->process_orphaned_terms( $custom_terms );
+		$custom_terms = self::topologically_sort_terms( $custom_terms );
 		return $custom_terms;
 	}
 
