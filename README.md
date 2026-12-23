@@ -46,7 +46,7 @@ comments, and attachments. WXR files do not include site configuration
 
 	[--include_once=<before_posts>]
 		Include specified export section only in the first export file. Valid options
-		are categories, tags, nav_menu_items, custom_taxonomies_terms. Separate multiple
+		are categories, tags, nav_menu_terms, custom_taxonomies_terms. Separate multiple
 		sections with a comma. Defaults to none.
 
 	[--allow_orphan_terms]
