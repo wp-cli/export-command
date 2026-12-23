@@ -1797,3 +1797,45 @@ Feature: Export content.
       """
       <wp:meta_key><![CDATA[term<meta>&key]]></wp:meta_key>
       """
+
+  Scenario: Skip comment meta with the wxr_export_skip_commentmeta filter
+    Given a WP install
+    And a wp-content/mu-plugins/skip-comment-meta.php file:
+      """
+      <?php
+      add_filter(
+          'wxr_export_skip_commentmeta',
+          function ( $skip, $meta_key, $meta ) {
+              return $skip || ( 'skipped_comment_meta' === $meta_key && 'skip_me' === $meta->meta_value && 1 === get_the_ID() );
+          },
+          10,
+          3
+      );
+      """
+    And I run `wp comment meta add 1 kept_comment_meta keep_me`
+    And I run `wp comment meta add 1 skipped_comment_meta skip_me`
+
+    When I run `wp export --stdout`
+    Then STDOUT should contain:
+      """
+      <wp:commentmeta>
+      """
+    And STDOUT should contain:
+      """
+      <wp:meta_key><![CDATA[kept_comment_meta]]></wp:meta_key>
+      """
+    And STDOUT should contain:
+      """
+      <wp:meta_value><![CDATA[keep_me]]></wp:meta_value>
+      """
+    And STDOUT should not contain:
+      """
+      skipped_comment_meta
+      """
+
+    When I run `wp comment meta delete 1 kept_comment_meta`
+    And I run `wp export --stdout`
+    Then STDOUT should not contain:
+      """
+      <wp:commentmeta>
+      """
