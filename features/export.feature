@@ -282,7 +282,29 @@ Feature: Export content.
     When I run `wp export --post__in="{FIRST_ID},{SECOND_ID}, {THIRD_ID}" --stdout`
     Then STDOUT should contain:
       """
+      <wp:post_id>{FIRST_ID}</wp:post_id>
+      """
+    And STDOUT should contain:
+      """
       <wp:post_id>{SECOND_ID}</wp:post_id>
+      """
+    And STDOUT should contain:
+      """
+      <wp:post_id>{THIRD_ID}</wp:post_id>
+      """
+
+  Scenario: Export selected posts after a full batch of missing IDs
+    Given a WP install
+
+    When I run `wp post create --post_title=Existing --porcelain`
+    Then save STDOUT as {POST_ID}
+    When I run `wp eval 'echo implode( ",", range( 1000, 1099 ) );'`
+    Then save STDOUT as {MISSING_IDS}
+
+    When I run `wp export --post__in="{MISSING_IDS}, {POST_ID}" --stdout`
+    Then STDOUT should contain:
+      """
+      <wp:post_id>{POST_ID}</wp:post_id>
       """
 
   @require-wp-5.2
