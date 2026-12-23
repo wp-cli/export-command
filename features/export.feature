@@ -1361,6 +1361,40 @@ Feature: Export content.
       <wp:tag>
       """
 
+  Scenario: Do not export built-in terms as custom taxonomy terms when none are registered
+    Given a WP install
+    And I run `wp term generate post_tag --count=1`
+
+    When I run `wp export --stdout`
+    Then STDOUT should contain:
+      """
+      <wp:category>
+      """
+    And STDOUT should contain:
+      """
+      <wp:tag>
+      """
+    And STDOUT should not contain:
+      """
+      <wp:term>
+      """
+
+    When I run `wp term create nav_menu 'Main Menu'`
+    And I run `wp export --max_file_size=0.0001 --include_once=nav_menu_terms --filename_format='{n}.xml'`
+    Then STDOUT should contain:
+      """
+      001.xml
+      """
+    And STDERR should be empty
+    And the 000.xml file should contain:
+      """
+      <wp:term_taxonomy>nav_menu</wp:term_taxonomy>
+      """
+    And the 001.xml file should not contain:
+      """
+      <wp:term_taxonomy>nav_menu</wp:term_taxonomy>
+      """
+
   @require-wp-5.2
   Scenario: Export posts with future status
     Given a WP install
