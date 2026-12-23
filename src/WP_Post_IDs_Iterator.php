@@ -82,15 +82,14 @@ class WP_Post_IDs_Iterator implements Iterator {
 		if ( isset( $this->results[ $this->index_in_results ] ) ) {
 			return true;
 		}
-		if ( empty( $this->ids_left ) ) {
-			return false;
+		// A whole batch may refer to deleted posts. Later IDs can still exist.
+		while ( ! empty( $this->ids_left ) && 0 < $this->limit ) {
+			if ( $this->load_next_posts_from_db() ) {
+				$this->index_in_results = 0;
+				return true;
+			}
 		}
-		$has_posts = $this->load_next_posts_from_db();
-		if ( ! $has_posts ) {
-			return false;
-		}
-		$this->index_in_results = 0;
-		return true;
+		return false;
 	}
 
 	private function load_next_posts_from_db() {
