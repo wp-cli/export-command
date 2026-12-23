@@ -297,6 +297,10 @@ COMMENT;
 		}
 		$oxymel = new WP_Export_Oxymel();
 		foreach ( $metas as $meta ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Calling native WordPress hook.
+			if ( apply_filters( 'wxr_export_skip_commentmeta', false, $meta->meta_key, $meta ) ) {
+				continue;
+			}
 			$oxymel->tag( 'wp:commentmeta' )->contains
 				->tag( 'wp:meta_key' )->contains->cdata( $meta->meta_key )->end
 				->tag( 'wp:meta_value' )->contains->cdata( $meta->meta_value )->end
