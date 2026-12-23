@@ -269,6 +269,22 @@ Feature: Export content.
       2
       """
 
+  Scenario: Export all selected posts when only some commas are followed by spaces
+    Given a WP install
+
+    When I run `wp post create --post_title=First --porcelain`
+    Then save STDOUT as {FIRST_ID}
+    When I run `wp post create --post_title=Second --porcelain`
+    Then save STDOUT as {SECOND_ID}
+    When I run `wp post create --post_title=Third --porcelain`
+    Then save STDOUT as {THIRD_ID}
+
+    When I run `wp export --post__in="{FIRST_ID},{SECOND_ID}, {THIRD_ID}" --stdout`
+    Then STDOUT should contain:
+      """
+      <wp:post_id>{SECOND_ID}</wp:post_id>
+      """
+
   @require-wp-5.2
   Scenario: Export posts within a given date range
     Given a WP install
