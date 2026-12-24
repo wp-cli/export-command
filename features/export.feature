@@ -1610,12 +1610,12 @@ Feature: Export content.
       <?php
       // Only export meta while the post it belongs to is the current post.
       add_filter(
-        'wxr_export_skip_postmeta',
-        function ( $skip, $meta_key, $meta ) {
-          return $skip || (int) $meta->post_id !== get_the_ID();
-        },
-        10,
-        3
+          'wxr_export_skip_postmeta',
+          function ( $skip, $meta_key, $meta ) {
+              return $skip || (int) $meta->post_id !== get_the_ID();
+          },
+          10,
+          3
       );
       """
     And a check-export.php file:
@@ -1624,43 +1624,43 @@ Feature: Export content.
       $xml   = simplexml_load_file( $args[0] );
       $found = 0;
       foreach ( $xml->channel->item as $item ) {
-        $wp    = $item->children( 'http://wordpress.org/export/1.2/' );
-        $tags  = array();
-        $terms = array();
-        foreach ( $item->category as $category ) {
-          if ( 'post_tag' === (string) $category['domain'] ) {
-            $tags[] = (string) $category['nicename'];
+          $wp    = $item->children( 'http://wordpress.org/export/1.2/' );
+          $tags  = array();
+          $terms = array();
+          foreach ( $item->category as $category ) {
+              if ( 'post_tag' === (string) $category['domain'] ) {
+                  $tags[] = (string) $category['nicename'];
+              }
+              $terms[] = (string) $category;
           }
-          $terms[] = (string) $category;
-        }
-        $meta = array();
-        foreach ( $wp->postmeta as $postmeta ) {
-          if ( in_array( (string) $postmeta->meta_key, array( '_pingme', '_encloseme' ), true ) ) {
-            continue;
+          $meta = array();
+          foreach ( $wp->postmeta as $postmeta ) {
+              if ( in_array( (string) $postmeta->meta_key, array( '_pingme', '_encloseme' ), true ) ) {
+                  continue;
+              }
+              $meta[] = (string) $postmeta->meta_key . '=' . (string) $postmeta->meta_value;
           }
-          $meta[] = (string) $postmeta->meta_key . '=' . (string) $postmeta->meta_value;
-        }
-        $comments = array();
-        foreach ( $wp->comment as $comment ) {
-          $comment_meta = array();
-          foreach ( $comment->commentmeta as $commentmeta ) {
-            $comment_meta[] = (string) $commentmeta->meta_key . '=' . (string) $commentmeta->meta_value;
+          $comments = array();
+          foreach ( $wp->comment as $comment ) {
+              $comment_meta = array();
+              foreach ( $comment->commentmeta as $commentmeta ) {
+                  $comment_meta[] = (string) $commentmeta->meta_key . '=' . (string) $commentmeta->meta_value;
+              }
+              $comments[] = (string) $comment->comment_content . ' [' . implode( ',', $comment_meta ) . ']';
           }
-          $comments[] = (string) $comment->comment_content . ' [' . implode( ',', $comment_meta ) . ']';
-        }
-        if ( (string) $wp->post_id === '{LAST_POST_ID}' ) {
-          ++$found;
-          // The terms should be in the same order as the database returns them for the post. Compare
-          // their names, as the database can return terms with the same name in any order.
-          $expected = wp_list_pluck( wp_get_object_terms( (int) $wp->post_id, get_object_taxonomies( 'post' ) ), 'name' );
-          echo 'terms in database order: ' . ( $terms === $expected ? 'yes' : 'no' ) . "\n";
-          sort( $tags );
-          echo 'tags: ' . implode( ',', $tags ) . "\n";
-          echo 'meta: ' . implode( ',', $meta ) . "\n";
-          echo 'comments: ' . implode( ',', $comments ) . "\n";
-        } elseif ( $tags || $meta || $comments || array( 'Uncategorized' ) !== $terms ) {
-          echo 'unexpected data on post ' . $wp->post_id . "\n";
-        }
+          if ( (string) $wp->post_id === '{LAST_POST_ID}' ) {
+              ++$found;
+              // The terms should be in the same order as the database returns them for the post. Compare
+              // their names, as the database can return terms with the same name in any order.
+              $expected = wp_list_pluck( wp_get_object_terms( (int) $wp->post_id, get_object_taxonomies( 'post' ) ), 'name' );
+              echo 'terms in database order: ' . ( $terms === $expected ? 'yes' : 'no' ) . "\n";
+              sort( $tags );
+              echo 'tags: ' . implode( ',', $tags ) . "\n";
+              echo 'meta: ' . implode( ',', $meta ) . "\n";
+              echo 'comments: ' . implode( ',', $comments ) . "\n";
+          } elseif ( $tags || $meta || $comments || array( 'Uncategorized' ) !== $terms ) {
+              echo 'unexpected data on post ' . $wp->post_id . "\n";
+          }
       }
       echo "found: $found\n";
       """
@@ -1691,20 +1691,20 @@ Feature: Export content.
       // Count the queries that load the post meta of a batch of posts.
       $GLOBALS['batch_loads'] = 0;
       add_filter(
-        'query',
-        function ( $query ) {
-          if ( false !== strpos( $query, 'postmeta WHERE post_id IN (' ) ) {
-            ++$GLOBALS['batch_loads'];
+          'query',
+          function ( $query ) {
+              if ( false !== strpos( $query, 'postmeta WHERE post_id IN (' ) ) {
+                  ++$GLOBALS['batch_loads'];
+              }
+              return $query;
           }
-          return $query;
-        }
       );
       register_shutdown_function(
-        function () {
-          if ( $GLOBALS['batch_loads'] ) {
-            file_put_contents( ABSPATH . 'batch-loads.txt', $GLOBALS['batch_loads'] );
+          function () {
+              if ( $GLOBALS['batch_loads'] ) {
+                  file_put_contents( ABSPATH . 'batch-loads.txt', $GLOBALS['batch_loads'] );
+              }
           }
-        }
       );
       """
 
@@ -1732,11 +1732,11 @@ Feature: Export content.
       <?php
       // These arguments override the ones passed to wp_get_object_terms().
       add_action(
-        'init',
-        function () {
-          register_taxonomy( 'limited', 'post', array( 'args' => array( 'number' => 1 ) ) );
-          register_taxonomy( 'plain', 'post', array( 'args' => array( 'fields' => 'all' ) ) );
-        }
+          'init',
+          function () {
+              register_taxonomy( 'limited', 'post', array( 'args' => array( 'number' => 1 ) ) );
+              register_taxonomy( 'plain', 'post', array( 'args' => array( 'fields' => 'all' ) ) );
+          }
       );
       """
     And I run `wp term create limited Alpha`
